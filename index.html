@@ -96,12 +96,38 @@
             position: absolute; top: 8px; right: 8px; width: 24px; height: 24px;
             border-radius: 50%; border: none; background: rgba(239,68,68,.15); color: #ef4444; cursor: pointer;
         }
-        .mini-actions { display: flex; gap: 6px; }
+        .mini-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .mini-btn {
             flex: 1; border: 1px solid var(--line); background: var(--bg);
             color: var(--text); border-radius: 8px; padding: 6px; font-size: 12px; cursor: pointer;
+            text-align: center; text-decoration: none;
         }
         .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+
+        /* Built-in Viewer Modal */
+        .viewer-modal {
+            position: fixed; inset: 0; z-index: 120;
+            background: var(--bg); display: none; flex-direction: column;
+        }
+        .viewer-modal.open { display: flex; }
+        .viewer-bar {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--line);
+        }
+        .viewer-title {
+            flex: 1; min-width: 0;
+        }
+        .viewer-title strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .viewer-title span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .viewer-fallback {
+            padding: 10px 12px; background: rgba(255, 159, 26, 0.14);
+            border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            font-size: 12px;
+        }
+        .viewer-frame {
+            flex: 1; width: 100%; border: none; background: #fff;
+        }
 
         .bottom-nav {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -194,6 +220,23 @@
         </div>
     </div>
 
+    <!-- Built-in Viewer Modal with External Fallback -->
+    <div id="viewerModal" class="viewer-modal" role="dialog" aria-modal="true">
+        <div class="viewer-bar">
+            <button class="icon-btn" onclick="closeViewer()">✕ বন্ধ</button>
+            <div class="viewer-title">
+                <strong id="viewerName">Viewer</strong>
+                <span id="viewerUrl"></span>
+            </div>
+            <button class="icon-btn" onclick="reloadViewer()">↻</button>
+            <a id="viewerExternalBtn" class="btn" style="padding:7px 11px; font-size:12px; text-decoration:none;" target="_blank" rel="noopener">External Open</a>
+        </div>
+        <div class="viewer-fallback">
+            <span id="viewerStatus">ভেতরের ফ্রেমে লোড হচ্ছে... সাইট ব্লক করলে External Open চাপুন।</span>
+        </div>
+        <iframe id="viewerFrame" class="viewer-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('homeTab', this)">🏠<span>Home</span></button>
         <button class="nav-btn" onclick="switchTab('downloadsTab', this)">⬇<span>Downloads</span></button>
@@ -209,6 +252,8 @@
             { name: "Internet Archive", cat: "Archive", url: "https://archive.org/details/movies" }
         ];
         let activeCat = "All";
+        let currentViewerUrl = "";
+        let viewerTimer = null;
 
         const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
         const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -263,12 +308,53 @@
             renderSites();
         }
 
-        function openSite(site) {
+        function recordHistory(site) {
             const hist = load('mpg_v2_hist', []);
             hist.unshift({ ...site, time: new Date().toLocaleString() });
             save('mpg_v2_hist', hist.slice(0, 50));
-            window.open(site.url, '_blank', 'noopener');
         }
+
+        function openSite(site) {
+            recordHistory(site);
+            currentViewerUrl = site.url;
+
+            const modal = document.getElementById('viewerModal');
+            const frame = document.getElementById('viewerFrame');
+            const extBtn = document.getElementById('viewerExternalBtn');
+            const status = document.getElementById('viewerStatus');
+
+            document.getElementById('viewerName').textContent = site.name || 'Site';
+            document.getElementById('viewerUrl').textContent = site.url;
+            extBtn.href = site.url;
+            status.textContent = 'ভেতরের ফ্রেমে লোড হচ্ছে... ব্লক হলে External Open চাপুন।';
+
+            modal.classList.add('open');
+            frame.src = site.url;
+
+            clearTimeout(viewerTimer);
+            viewerTimer = setTimeout(() => {
+                status.textContent = 'অনেক সাইট iframe ব্লক করে; কিছু না দেখলে External Open চাপুন।';
+            }, 3500);
+        }
+
+        function reloadViewer() {
+            if (!currentViewerUrl) return;
+            document.getElementById('viewerStatus').textContent = 'রিলোড হচ্ছে...';
+            document.getElementById('viewerFrame').src = currentViewerUrl;
+        }
+
+        function closeViewer() {
+            clearTimeout(viewerTimer);
+            document.getElementById('viewerFrame').src = 'about:blank';
+            document.getElementById('viewerModal').classList.remove('open');
+        }
+
+        document.getElementById('viewerFrame').addEventListener('load', () => {
+            const src = document.getElementById('viewerFrame').src;
+            if (src && src !== 'about:blank') {
+                document.getElementById('viewerStatus').textContent = 'ফ্রেম রেসপন্স করেছে (সাইট খালি থাকলে External Open চাপুন)।';
+            }
+        });
 
         function renderChips() {
             const sites = getSites();
@@ -296,8 +382,9 @@
                         <h4>${s.name}</h4>
                         <p>${s.url}</p>
                         <div class="mini-actions">
-                            <button class="mini-btn" onclick="openSite(JSON.parse(decodeURIComponent('${enc}')))">Open</button>
-                            <button class="mini-btn" onclick="toggleFav(JSON.parse(decodeURIComponent('${enc}')))">${isFav ? '♥ Saved' : '♡ Save'}</button>
+                            <button class="mini-btn" onclick="openSite(JSON.parse(decodeURIComponent('${enc}')))">Inside</button>
+                            <a class="mini-btn" href="${s.url}" target="_blank" rel="noopener">External</a>
+                            <button class="mini-btn" onclick="toggleFav(JSON.parse(decodeURIComponent('${enc}')))">${isFav ? '♥' : '♡'}</button>
                         </div>
                     </div>`;
             }).join('');
@@ -333,13 +420,18 @@
 
         function renderFavorites() {
             const favs = load('mpg_v2_favs', []);
-            document.getElementById('favoritesGrid').innerHTML = favs.length ? favs.map(s => `
-                <div class="site-card">
-                    <h4>${s.name}</h4>
-                    <p>${s.url}</p>
-                    <button class="mini-btn" onclick="window.open('${s.url}','_blank','noopener')">Open</button>
-                </div>
-            `).join('') : '<p class="note">এখনো কোনো Favorites সেভ করা হয়নি।</p>';
+            document.getElementById('favoritesGrid').innerHTML = favs.length ? favs.map(s => {
+                const enc = encodeURIComponent(JSON.stringify(s));
+                return `
+                    <div class="site-card">
+                        <h4>${s.name}</h4>
+                        <p>${s.url}</p>
+                        <div class="mini-actions">
+                            <button class="mini-btn" onclick="openSite(JSON.parse(decodeURIComponent('${enc}')))">Inside</button>
+                            <a class="mini-btn" href="${s.url}" target="_blank" rel="noopener">External</a>
+                        </div>
+                    </div>`;
+            }).join('') : '<p class="note">এখনো কোনো Favorites সেভ করা হয়নি।</p>';
         }
 
         function renderHistory() {
