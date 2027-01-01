@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyPGallery Pro - Ad Free</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: #121212; color: #ffffff; padding-bottom: 76px; }
+
+        header {
+            background: #1d1d1d;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #2e2e2e;
+        }
+        header h1 { font-size: 18px; color: #ff4757; }
+        .badge { background: #2ed573; color: #000; font-size: 10px; padding: 4px 8px; border-radius: 999px; font-weight: 700; }
+
+        .container { padding: 14px; max-width: 900px; margin: 0 auto; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .panel {
+            background: #1c1c1c;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #2d2d2d;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .row { display: flex; gap: 8px; }
+        input, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 8px;
+            border: 1px solid #3d3d3d;
+            background: #121212;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+        input:focus, textarea:focus { border-color: #ff4757; }
+
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #ff4757;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-green { background: #2ed573; color: #000; }
+        .btn-ghost { background: #2a2a2a; color: #eee; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 12px;
+        }
+        .card {
+            background: #1c1c1c;
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #2d2d2d;
+            cursor: pointer;
+            position: relative;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .card:hover { border-color: #ff4757; }
+        .card h3 { font-size: 14px; margin-bottom: 4px; word-break: break-word; }
+        .card p { font-size: 11px; color: #a5a5a5; word-break: break-all; }
+        .del-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .note { font-size: 12px; color: #b5b5b5; line-height: 1.5; }
+        .status { font-size: 13px; color: #feca57; min-height: 18px; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1d1d1d;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #2e2e2e;
+        }
+        .nav-item { color: #8c8c8c; font-size: 13px; cursor: pointer; text-align: center; }
+        .nav-item.active { color: #ff4757; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>MyPGallery Pro</h1>
+        <span class="badge">100% AD-FREE</span>
+    </header>
+
+    <div class="container">
+        <!-- Custom Sites -->
+        <div id="sitesTab" class="section active">
+            <div class="panel">
+                <strong style="font-size: 15px;">কাস্টম ওয়েবসাইট যুক্ত করুন</strong>
+                <input type="text" id="siteName" placeholder="সাইটের নাম (যেমন: Pexels Videos)">
+                <input type="url" id="siteUrl" placeholder="লিংক (https://...)">
+                <button class="btn" onclick="addSite()">+ সাইট সেভ করুন</button>
+            </div>
+            <div class="grid" id="sitesGrid"></div>
+        </div>
+
+        <!-- Video Link Inspector -->
+        <div id="mediaTab" class="section">
+            <div class="panel">
+                <strong style="font-size: 15px;">ভিডিও লিংক চেকার ও সেভার</strong>
+                <div class="row">
+                    <input type="url" id="videoUrl" placeholder="সরাসরি ভিডিও লিংক (.mp4, .webm, .m3u8) দিন">
+                    <button class="btn" onclick="inspectVideo()">চেক</button>
+                </div>
+                <div class="status" id="mediaStatus"></div>
+                <div id="previewArea" style="display:none;">
+                    <video id="videoPreview" controls style="width:100%; border-radius:8px; background:#000; margin-bottom:10px;"></video>
+                    <div class="row">
+                        <a id="directDownloadBtn" class="btn btn-green" style="text-decoration:none; text-align:center; flex:1;" download>⬇ ডাউনলোড</a>
+                        <button class="btn btn-ghost" onclick="saveMediaLink()">গ্যালারিতে সেভ</button>
+                    </div>
+                </div>
+                <p class="note">নোট: স্ট্যাটিক HTML/APK-এর ভেতর দিয়ে DRM বা ব্লকড সাইটের ভিডিও সরাসরি ডাউনলোড হয় না; তার জন্য আলাদা ব্যাকএন্ড API লাগে।</p>
+            </div>
+            <div class="grid" id="savedMediaGrid"></div>
+        </div>
+
+        <!-- AI Helper (Prompt Builder) -->
+        <div id="aiTab" class="section">
+            <div class="panel">
+                <strong style="font-size: 15px;">AI অ্যাসিস্ট্যান্ট (প্রম্পট ও নোট)</strong>
+                <textarea id="aiInput" rows="3" placeholder="কী খুঁজছেন বা কী নিয়ে সামারি/প্রম্পট চান লিখুন..."></textarea>
+                <div class="row">
+                    <button class="btn" onclick="buildPrompt()">স্মার্ট প্রম্পট তৈরি করুন</button>
+                    <button class="btn btn-ghost" onclick="copyAiOutput()">কপি</button>
+                </div>
+                <textarea id="aiOutput" rows="4" readonly placeholder="এখানে রেজাল্ট আসবে..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('sitesTab', this)">🌐 সাইটস</div>
+        <div class="nav-item" onclick="switchTab('mediaTab', this)">🎬 মিডিয়া</div>
+        <div class="nav-item" onclick="switchTab('aiTab', this)">✨ AI</div>
+    </div>
+
+    <script>
+        const DEFAULT_SITES = [
+            { name: "Pexels Videos", url: "https://www.pexels.com/videos/" },
+            { name: "Pixabay Videos", url: "https://pixabay.com/videos/" }
+        ];
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function getSites() {
+            const raw = localStorage.getItem('mpg_sites');
+            if (!raw) {
+                localStorage.setItem('mpg_sites', JSON.stringify(DEFAULT_SITES));
+                return DEFAULT_SITES;
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveSites(sites) {
+            localStorage.setItem('mpg_sites', JSON.stringify(sites));
+            renderSites();
+        }
+
+        function renderSites() {
+            const sites = getSites();
+            const grid = document.getElementById('sitesGrid');
+            grid.innerHTML = '';
+            sites.forEach((s, i) => {
+                grid.innerHTML += `
+                    <div class="card" onclick="window.open('${s.url}', '_blank', 'noopener')">
+                        <button class="del-btn" onclick="event.stopPropagation(); deleteSite(${i})">×</button>
+                        <h3>${s.name}</h3>
+                        <p>${s.url}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function addSite() {
+            const name = document.getElementById('siteName').value.trim();
+            const url = document.getElementById('siteUrl').value.trim();
+            if (!name || !url) return alert('সাইটের নাম ও লিংক দিন।');
+            const sites = getSites();
+            sites.push({ name, url });
+            saveSites(sites);
+            document.getElementById('siteName').value = '';
+            document.getElementById('siteUrl').value = '';
+        }
+
+        function deleteSite(index) {
+            const sites = getSites();
+            sites.splice(index, 1);
+            saveSites(sites);
+        }
+
+        function inspectVideo() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const status = document.getElementById('mediaStatus');
+            const area = document.getElementById('previewArea');
+            if (!url) return;
+
+            const player = document.getElementById('videoPreview');
+            const dl = document.getElementById('directDownloadBtn');
+            player.src = url;
+            dl.href = url;
+            area.style.display = 'block';
+            status.textContent = 'লিংক লোড করা হয়েছে। প্লে না হলে সাইটটি সরাসরি স্ট্রিম করতে দিচ্ছে না।';
+        }
+
+        function saveMediaLink() {
+            const url = document.getElementById('videoUrl').value.trim();
+            if (!url) return;
+            const list = JSON.parse(localStorage.getItem('mpg_media') || '[]');
+            list.unshift(url);
+            localStorage.setItem('mpg_media', JSON.stringify(list));
+            renderMedia();
+        }
+
+        function renderMedia() {
+            const list = JSON.parse(localStorage.getItem('mpg_media') || '[]');
+            const grid = document.getElementById('savedMediaGrid');
+            grid.innerHTML = list.map(u => `
+                <div class="card" onclick="document.getElementById('videoUrl').value='${u}'; inspectVideo();">
+                    <h3>🎬 সেভড লিংক</h3>
+                    <p>${u}</p>
+                </div>
+            `).join('');
+        }
+
+        function buildPrompt() {
+            const q = document.getElementById('aiInput').value.trim();
+            if (!q) return;
+            document.getElementById('aiOutput').value =
+                `বিষয়: ${q}\nউদ্দেশ্য: সংক্ষিপ্ত, নির্ভুল ও ধাপে ধাপে সমাধান দাও।\nফরম্যাট: বুলেট পয়েন্ট + সম্ভাব্য সীমাবদ্ধতা।`;
+        }
+
+        function copyAiOutput() {
+            const out = document.getElementById('aiOutput');
+            out.select();
+            document.execCommand('copy');
+        }
+
+        renderSites();
+        renderMedia();
+    </script>
+</body>
+</html>
