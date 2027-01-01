@@ -1,251 +1,4 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyPGallery Pro</title>
-    <style>
-        :root {
-            --bg: #f6f7fb;
-            --card: #ffffff;
-            --text: #181a1f;
-            --muted: #5f6672;
-            --line: #e4e7ee;
-            --accent: #ff9f1a;
-            --pill: #eef1f7;
-            --pill-active: #dce6ff;
-            --pill-text: #1e40af;
-        }
-        body.dark {
-            --bg: #111318;
-            --card: #1a1d24;
-            --text: #f3f5f8;
-            --muted: #9aa3b2;
-            --line: #2b303c;
-            --pill: #242934;
-            --pill-active: #2c3f6b;
-            --pill-text: #93c5fd;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
-
-        .topbar {
-            position: sticky; top: 0; z-index: 50;
-            background: var(--bg); padding: 12px 14px 8px;
-            border-bottom: 1px solid var(--line);
-        }
-        .search-wrap {
-            display: flex; align-items: center; gap: 10px;
-            background: var(--card); border: 1px solid var(--line);
-            border-radius: 999px; padding: 8px 12px;
-        }
-        .logo-dot {
-            width: 28px; height: 28px; border-radius: 50%;
-            background: var(--accent); display: grid; place-items: center;
-            color: #fff; font-weight: 800; font-size: 13px; flex-shrink: 0;
-        }
-        .search-wrap input {
-            flex: 1; border: none; background: transparent; color: var(--text);
-            font-size: 14px; outline: none;
-        }
-        .icon-btn {
-            border: none; background: var(--pill); color: var(--text);
-            padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
-        }
-
-        .chips {
-            display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
-            scrollbar-width: none;
-        }
-        .chips::-webkit-scrollbar { display: none; }
-        .chip {
-            border: none; background: var(--pill); color: var(--text);
-            padding: 7px 14px; border-radius: 999px; font-size: 13px;
-            white-space: nowrap; cursor: pointer; font-weight: 600;
-        }
-        .chip.active { background: var(--pill-active); color: var(--pill-text); }
-
-        .container { padding: 14px; max-width: 920px; margin: 0 auto; }
-        .section { display: none; }
-        .section.active { display: block; }
-
-        .card {
-            background: var(--card); border: 1px solid var(--line);
-            border-radius: 16px; padding: 14px; margin-bottom: 12px;
-        }
-        .row { display: flex; gap: 8px; flex-wrap: wrap; }
-        input, textarea, select {
-            width: 100%; padding: 11px 12px; border-radius: 12px;
-            border: 1px solid var(--line); background: var(--bg); color: var(--text);
-            font-size: 14px; outline: none;
-        }
-        .btn {
-            border: none; border-radius: 12px; padding: 10px 14px;
-            font-weight: 700; cursor: pointer; background: var(--accent); color: #111;
-        }
-        .btn-soft { background: var(--pill); color: var(--text); }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
-        .site-card {
-            background: var(--card); border: 1px solid var(--line);
-            border-radius: 14px; padding: 12px; position: relative;
-        }
-        .site-card h4 { font-size: 14px; margin-bottom: 4px; padding-right: 26px; }
-        .site-card p { font-size: 11px; color: var(--muted); word-break: break-all; margin-bottom: 8px; }
-        .del {
-            position: absolute; top: 8px; right: 8px; width: 24px; height: 24px;
-            border-radius: 50%; border: none; background: rgba(239,68,68,.15); color: #ef4444; cursor: pointer;
-        }
-        .mini-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-        .mini-btn {
-            flex: 1; border: 1px solid var(--line); background: var(--bg);
-            color: var(--text); border-radius: 8px; padding: 6px; font-size: 12px; cursor: pointer;
-            text-align: center; text-decoration: none;
-        }
-        .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
-
-        /* Built-in Viewer Modal */
-        .viewer-modal {
-            position: fixed; inset: 0; z-index: 120;
-            background: var(--bg); display: none; flex-direction: column;
-        }
-        .viewer-modal.open { display: flex; }
-        .viewer-bar {
-            display: flex; align-items: center; gap: 8px;
-            padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--line);
-        }
-        .viewer-title {
-            flex: 1; min-width: 0;
-        }
-        .viewer-title strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .viewer-title span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .viewer-fallback {
-            padding: 10px 12px; background: rgba(255, 159, 26, 0.14);
-            border-bottom: 1px solid var(--line);
-            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-            font-size: 12px;
-        }
-        .viewer-frame {
-            flex: 1; width: 100%; border: none; background: #fff;
-        }
-
-        .bottom-nav {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-            background: var(--card); border-top: 1px solid var(--line);
-            display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px;
-        }
-        .nav-btn {
-            border: none; background: transparent; color: var(--muted);
-            display: flex; flex-direction: column; align-items: center; gap: 3px;
-            font-size: 11px; cursor: pointer; padding: 4px; border-radius: 12px;
-        }
-        .nav-btn.active { background: var(--pill-active); color: var(--pill-text); font-weight: 700; }
-    </style>
-</head>
-<body class="dark">
-    <div class="topbar">
-        <div class="search-wrap">
-            <div class="logo-dot">▶</div>
-            <input id="globalSearch" type="search" placeholder="সাইট বা লিংক খুঁজুন..." oninput="renderSites()">
-            <button class="icon-btn" onclick="openCustomModal()">+ সাইট</button>
-        </div>
-        <div class="chips" id="chipBar"></div>
-    </div>
-
-    <div class="container">
-        <!-- Home -->
-        <div id="homeTab" class="section active">
-            <div class="card" id="addSiteBox" style="display:none;">
-                <strong style="display:block; margin-bottom:8px;">কাস্টম ওয়েবসাইট যুক্ত করুন</strong>
-                <div class="row" style="margin-bottom:8px;">
-                    <input id="siteName" type="text" placeholder="সাইটের নাম">
-                    <input id="siteCat" type="text" placeholder="ক্যাটাগরি (যেমন: Video, AI)">
-                </div>
-                <input id="siteUrl" type="url" placeholder="https://..." style="margin-bottom:8px;">
-                <div class="row">
-                    <button class="btn" onclick="addSite()">সেভ করুন</button>
-                    <button class="btn btn-soft" onclick="toggleAddBox(false)">বন্ধ</button>
-                </div>
-            </div>
-
-            <div class="grid" id="sitesGrid"></div>
-        </div>
-
-        <!-- Downloads / Media Link Saver -->
-        <div id="downloadsTab" class="section">
-            <div class="card">
-                <strong style="display:block; margin-bottom:8px;">ডাউনলোড / লিংক সেভার</strong>
-                <div class="row" style="margin-bottom:8px;">
-                    <input id="mediaInput" type="url" placeholder="সরাসরি মিডিয়া লিংক (.mp4, .webm, .m3u8) দিন">
-                    <button class="btn" onclick="addDownload()">সেভ</button>
-                </div>
-                <video id="player" controls style="width:100%; border-radius:12px; background:#000; display:none; margin-bottom:8px;"></video>
-                <p class="note">স্ট্যাটিক HTML/APK-এ CORS বা DRM ব্লকড সাইট থেকে অটো-ডাউনলোড হয় না; তার জন্য আলাদা সার্ভার/API লাগে।</p>
-            </div>
-            <div id="downloadsList"></div>
-        </div>
-
-        <!-- Favorites -->
-        <div id="favoritesTab" class="section">
-            <div class="grid" id="favoritesGrid"></div>
-        </div>
-
-        <!-- History -->
-        <div id="historyTab" class="section">
-            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>ভিজিট হিস্ট্রি</strong>
-                <button class="btn btn-soft" onclick="clearHistory()">ক্লিয়ার</button>
-            </div>
-            <div id="historyList"></div>
-        </div>
-
-        <!-- Settings & AI Helper -->
-        <div id="settingsTab" class="section">
-            <div class="card">
-                <strong style="display:block; margin-bottom:8px;">Settings</strong>
-                <div class="row" style="margin-bottom:10px;">
-                    <button class="btn btn-soft" onclick="toggleTheme()">ডার্ক / লাইট থিম</button>
-                    <button class="btn btn-soft" onclick="exportBackup()">JSON এক্সপোর্ট</button>
-                </div>
-                <textarea id="backupArea" rows="3" placeholder="ব্যাকআপ JSON এখানে আসবে বা পেস্ট করে ইমপোর্ট করুন"></textarea>
-                <button class="btn btn-soft" style="margin-top:8px;" onclick="importBackup()">JSON ইমপোর্ট</button>
-            </div>
-
-            <div class="card">
-                <strong style="display:block; margin-bottom:8px;">AI প্রম্পট বিল্ডার</strong>
-                <textarea id="aiPromptIn" rows="2" placeholder="কী বানাতে বা খুঁজতে চান লিখুন..."></textarea>
-                <button class="btn" style="margin-top:8px;" onclick="makePrompt()">প্রম্পট তৈরি করুন</button>
-                <textarea id="aiPromptOut" rows="3" readonly style="margin-top:8px;"></textarea>
-            </div>
-        </div>
-    </div>
-
-    <!-- Built-in Viewer Modal with External Fallback -->
-    <div id="viewerModal" class="viewer-modal" role="dialog" aria-modal="true">
-        <div class="viewer-bar">
-            <button class="icon-btn" onclick="closeViewer()">✕ বন্ধ</button>
-            <div class="viewer-title">
-                <strong id="viewerName">Viewer</strong>
-                <span id="viewerUrl"></span>
-            </div>
-            <button class="icon-btn" onclick="reloadViewer()">↻</button>
-            <a id="viewerExternalBtn" class="btn" style="padding:7px 11px; font-size:12px; text-decoration:none;" target="_blank" rel="noopener">External Open</a>
-        </div>
-        <div class="viewer-fallback">
-            <span id="viewerStatus">ভেতরের ফ্রেমে লোড হচ্ছে... সাইট ব্লক করলে External Open চাপুন।</span>
-        </div>
-        <iframe id="viewerFrame" class="viewer-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-    </div>
-
-    <nav class="bottom-nav">
-        <button class="nav-btn active" onclick="switchTab('homeTab', this)">🏠<span>Home</span></button>
-        <button class="nav-btn" onclick="switchTab('downloadsTab', this)">⬇<span>Downloads</span></button>
-        <button class="nav-btn" onclick="switchTab('favoritesTab', this)">♡<span>Favorites</span></button>
-        <button class="nav-btn" onclick="switchTab('historyTab', this)">🕒<span>History</span></button>
-        <button class="nav-btn" onclick="switchTab('settingsTab', this)">⚙<span>Settings</span></button>
-    </nav>
-
-    <script>
+<script>
         const DEFAULT_SITES = [
             { name: "Pexels Videos", cat: "Stock", url: "https://www.pexels.com/videos/" },
             { name: "Pixabay Videos", cat: "Stock", url: "https://pixabay.com/videos/" },
@@ -255,14 +8,35 @@
         let currentViewerUrl = "";
         let viewerTimer = null;
 
-        const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+        const load = (k, d) => {
+            try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); }
+            catch { return d; }
+        };
         const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        function isSafeUrl(url) {
+            try {
+                const u = new URL(url);
+                return u.protocol === "https:" || u.protocol === "http:";
+            } catch {
+                return false;
+            }
+        }
+
+        function escapeHtml(str = "") {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
 
         function switchTab(id, btn) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            btn.classList.add('active');
+            if (btn) btn.classList.add('active');
             renderAll();
         }
 
@@ -277,14 +51,37 @@
         function getSites() {
             const cur = localStorage.getItem('mpg_v2_sites');
             if (!cur) { save('mpg_v2_sites', DEFAULT_SITES); return DEFAULT_SITES; }
-            return JSON.parse(cur);
+            const parsed = load('mpg_v2_sites', DEFAULT_SITES);
+            return Array.isArray(parsed) ? parsed.filter(s => s && isSafeUrl(s.url)) : DEFAULT_SITES;
+        }
+
+        async function syncCustomSitesJson() {
+            try {
+                const res = await fetch('./custom_sites.json', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (Array.isArray(data.sites) ? data.sites : []);
+                if (!list.length) return;
+                const map = new Map(getSites().map(s => [s.url, s]));
+                list.forEach(item => {
+                    if (item && isSafeUrl(item.url) && !map.has(item.url)) {
+                        map.set(item.url, {
+                            name: item.name || item.title || item.url,
+                            cat: item.cat || item.category || "Custom",
+                            url: item.url
+                        });
+                    }
+                });
+                save('mpg_v2_sites', Array.from(map.values()));
+                renderAll();
+            } catch (_) {}
         }
 
         function addSite() {
             const name = document.getElementById('siteName').value.trim();
             const cat = document.getElementById('siteCat').value.trim() || "Custom";
             const url = document.getElementById('siteUrl').value.trim();
-            if (!name || !url) return;
+            if (!name || !isSafeUrl(url)) return;
             const sites = getSites();
             sites.unshift({ name, cat, url });
             save('mpg_v2_sites', sites);
@@ -315,6 +112,8 @@
         }
 
         function openSite(site) {
+            if (!site || !isSafeUrl(site.url)) return;
+            closeSiteSheet();
             recordHistory(site);
             currentViewerUrl = site.url;
 
@@ -356,13 +155,116 @@
             }
         });
 
+        function openSiteSheet() {
+            document.getElementById('sheetSearch').value = '';
+            renderSiteSheet();
+            document.getElementById('siteSheetBackdrop').classList.add('open');
+        }
+        function closeSiteSheet() {
+            document.getElementById('siteSheetBackdrop').classList.remove('open');
+        }
+        function toggleSheetView() {
+            const list = document.getElementById('sheetList');
+            const btn = document.getElementById('sheetViewBtn');
+            const isGrid = list.classList.toggle('grid-view');
+            btn.textContent = isGrid ? '☰' : '⊞';
+        }
+        function renderSiteSheet() {
+            const q = document.getElementById('sheetSearch').value.trim().toLowerCase();
+            const list = getSites().filter(s =>
+                !q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q) || (s.cat || '').toLowerCase().includes(q)
+            );
+            const el = document.getElementById('sheetList');
+            el.innerHTML = '';
+            if (!list.length) {
+                el.innerHTML = '<p class="note">কোনো সাইট পাওয়া যায়নি।</p>';
+                return;
+            }
+            list.forEach(s => {
+                const badge = (s.name || 'S').trim().slice(0, 2).toUpperCase();
+                const btn = document.createElement('button');
+                btn.className = 'sheet-item';
+                btn.type = 'button';
+                btn.innerHTML = `
+                    <span class="sheet-badge">${escapeHtml(badge)}</span>
+                    <span class="sheet-meta">
+                        <strong>${escapeHtml(s.name)}</strong>
+                        <span>${escapeHtml(s.cat || 'Site')} • ${escapeHtml(s.url)}</span>
+                    </span>`;
+                btn.addEventListener('click', () => openSite(s));
+                el.appendChild(btn);
+            });
+        }
+        document.getElementById('siteSheetBackdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'siteSheetBackdrop') closeSiteSheet();
+        });
+
         function renderChips() {
             const sites = getSites();
             const cats = ["All", ...new Set(sites.map(s => s.cat || "Custom"))];
             const bar = document.getElementById('chipBar');
-            bar.innerHTML = cats.map(c =>
-                `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="activeCat='${c.replace(/'/g,"\\'")}'; renderChips(); renderSites();">${c}</button>`
-            ).join('');
+            bar.innerHTML = '';
+            cats.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = `chip ${c === activeCat ? 'active' : ''}`;
+                btn.type = 'button';
+                btn.textContent = c;
+                btn.addEventListener('click', () => {
+                    activeCat = c;
+                    renderChips();
+                    renderSites();
+                });
+                bar.appendChild(btn);
+            });
+        }
+
+        function buildSiteCard(s, favs, showDelete) {
+            const isFav = favs.some(f => f.url === s.url);
+            const card = document.createElement('div');
+            card.className = 'site-card';
+
+            if (showDelete) {
+                const del = document.createElement('button');
+                del.className = 'del';
+                del.type = 'button';
+                del.textContent = '×';
+                del.addEventListener('click', () => deleteSite(s.url));
+                card.appendChild(del);
+            }
+
+            const h4 = document.createElement('h4');
+            h4.textContent = s.name;
+            const p = document.createElement('p');
+            p.textContent = s.url;
+            const actions = document.createElement('div');
+            actions.className = 'mini-actions';
+
+            const insideBtn = document.createElement('button');
+            insideBtn.className = 'mini-btn';
+            insideBtn.type = 'button';
+            insideBtn.textContent = 'Inside';
+            insideBtn.addEventListener('click', () => openSite(s));
+
+            const extLink = document.createElement('a');
+            extLink.className = 'mini-btn';
+            extLink.href = s.url;
+            extLink.target = '_blank';
+            extLink.rel = 'noopener';
+            extLink.textContent = 'External';
+
+            actions.append(insideBtn, extLink);
+
+            if (showDelete) {
+                const favBtn = document.createElement('button');
+                favBtn.className = 'mini-btn';
+                favBtn.type = 'button';
+                favBtn.textContent = isFav ? '♥' : '♡';
+                favBtn.addEventListener('click', () => toggleFav(s));
+                actions.appendChild(favBtn);
+            }
+
+            card.append(h4, p, actions);
+            return card;
         }
 
         function renderSites() {
@@ -373,26 +275,13 @@
                 (!q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q))
             );
             const grid = document.getElementById('sitesGrid');
-            grid.innerHTML = list.map(s => {
-                const isFav = favs.some(f => f.url === s.url);
-                const enc = encodeURIComponent(JSON.stringify(s));
-                return `
-                    <div class="site-card">
-                        <button class="del" onclick="deleteSite('${s.url.replace(/'/g,"\\'")}')">×</button>
-                        <h4>${s.name}</h4>
-                        <p>${s.url}</p>
-                        <div class="mini-actions">
-                            <button class="mini-btn" onclick="openSite(JSON.parse(decodeURIComponent('${enc}')))">Inside</button>
-                            <a class="mini-btn" href="${s.url}" target="_blank" rel="noopener">External</a>
-                            <button class="mini-btn" onclick="toggleFav(JSON.parse(decodeURIComponent('${enc}')))">${isFav ? '♥' : '♡'}</button>
-                        </div>
-                    </div>`;
-            }).join('');
+            grid.innerHTML = '';
+            list.forEach(s => grid.appendChild(buildSiteCard(s, favs, true)));
         }
 
         function addDownload() {
             const url = document.getElementById('mediaInput').value.trim();
-            if (!url) return;
+            if (!isSafeUrl(url)) return;
             const dl = load('mpg_v2_dl', []);
             dl.unshift(url);
             save('mpg_v2_dl', dl);
@@ -406,39 +295,57 @@
         }
 
         function renderDownloads() {
-            const dl = load('mpg_v2_dl', []);
-            document.getElementById('downloadsList').innerHTML = dl.map(u => `
-                <div class="card">
-                    <p style="font-size:12px; word-break:break-all; margin-bottom:8px;">${u}</p>
-                    <div class="row">
-                        <button class="btn btn-soft" onclick="playMedia('${u.replace(/'/g,"\\'")}')">Play</button>
-                        <a class="btn" style="text-decoration:none;" href="${u}" download>Download</a>
-                    </div>
-                </div>
-            `).join('');
+            const dl = load('mpg_v2_dl', []).filter(isSafeUrl);
+            const container = document.getElementById('downloadsList');
+            container.innerHTML = '';
+            dl.forEach(u => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<p style="font-size:12px; word-break:break-all; margin-bottom:8px;">${escapeHtml(u)}</p>`;
+                const row = document.createElement('div');
+                row.className = 'row';
+                const playBtn = document.createElement('button');
+                playBtn.className = 'btn btn-soft';
+                playBtn.type = 'button';
+                playBtn.textContent = 'Play';
+                playBtn.addEventListener('click', () => playMedia(u));
+                const dlLink = document.createElement('a');
+                dlLink.className = 'btn';
+                dlLink.style.textDecoration = 'none';
+                dlLink.href = u;
+                dlLink.download = '';
+                dlLink.textContent = 'Download';
+                row.append(playBtn, dlLink);
+                card.appendChild(row);
+                container.appendChild(card);
+            });
         }
 
         function renderFavorites() {
-            const favs = load('mpg_v2_favs', []);
-            document.getElementById('favoritesGrid').innerHTML = favs.length ? favs.map(s => {
-                const enc = encodeURIComponent(JSON.stringify(s));
-                return `
-                    <div class="site-card">
-                        <h4>${s.name}</h4>
-                        <p>${s.url}</p>
-                        <div class="mini-actions">
-                            <button class="mini-btn" onclick="openSite(JSON.parse(decodeURIComponent('${enc}')))">Inside</button>
-                            <a class="mini-btn" href="${s.url}" target="_blank" rel="noopener">External</a>
-                        </div>
-                    </div>`;
-            }).join('') : '<p class="note">এখনো কোনো Favorites সেভ করা হয়নি।</p>';
+            const favs = load('mpg_v2_favs', []).filter(s => s && isSafeUrl(s.url));
+            const grid = document.getElementById('favoritesGrid');
+            grid.innerHTML = '';
+            if (!favs.length) {
+                grid.innerHTML = '<p class="note">এখনো কোনো Favorites সেভ করা হয়নি।</p>';
+                return;
+            }
+            favs.forEach(s => grid.appendChild(buildSiteCard(s, favs, false)));
         }
 
         function renderHistory() {
             const hist = load('mpg_v2_hist', []);
-            document.getElementById('historyList').innerHTML = hist.length ? hist.map(h => `
-                <div class="card"><strong>${h.name}</strong><p class="note">${h.url} • ${h.time}</p></div>
-            `).join('') : '<p class="note">হিস্ট্রি খালি।</p>';
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+            if (!hist.length) {
+                container.innerHTML = '<p class="note">হিস্ট্রি খালি।</p>';
+                return;
+            }
+            hist.forEach(h => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<strong>${escapeHtml(h.name)}</strong><p class="note">${escapeHtml(h.url)} • ${escapeHtml(h.time)}</p>`;
+                container.appendChild(card);
+            });
         }
         function clearHistory() { localStorage.removeItem('mpg_v2_hist'); renderHistory(); }
 
@@ -453,9 +360,9 @@
         function importBackup() {
             try {
                 const d = JSON.parse(document.getElementById('backupArea').value);
-                if (d.sites) save('mpg_v2_sites', d.sites);
-                if (d.favs) save('mpg_v2_favs', d.favs);
-                if (d.downloads) save('mpg_v2_dl', d.downloads);
+                if (Array.isArray(d.sites)) save('mpg_v2_sites', d.sites.filter(s => s && isSafeUrl(s.url)));
+                if (Array.isArray(d.favs)) save('mpg_v2_favs', d.favs.filter(s => s && isSafeUrl(s.url)));
+                if (Array.isArray(d.downloads)) save('mpg_v2_dl', d.downloads.filter(isSafeUrl));
                 renderAll();
             } catch { alert('সঠিক JSON দিন।'); }
         }
@@ -463,11 +370,10 @@
             const q = document.getElementById('aiPromptIn').value.trim();
             if (!q) return;
             document.getElementById('aiPromptOut').value =
-                `লক্ষ্য: ${q}\nধাপগুলো সহজ ভাষায় দাও, সীমাবদ্ধতা উল্লেখ করো এবং প্র্যাকটিক্যাল উদাহরণ রাখো।`;
+                `লক্ষ্য: ${q}\nধাপগুলো সহজ ভাষায় দাও, সীমাবদ্ধতা উল্লেখ করো এবং প্র্যাকটিক্যাল উদাহরণ রাখো।`;
         }
 
         function renderAll() { renderChips(); renderSites(); renderDownloads(); renderFavorites(); renderHistory(); }
         renderAll();
+        syncCustomSitesJson();
     </script>
-</body>
-</html>
