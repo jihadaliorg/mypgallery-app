@@ -397,8 +397,444 @@
         let currentViewerUrl = "";
         let viewerTimer = null;
 
+        const $ = (id) => document.getElementById(id);
+
         const load = (k, d) => {
             try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); }
             catch { return d; }
         };
-        const save = (k, v) => localStorage.set
+        const save = (k, v) => {
+            try { localStorage.setItem(k, JSON.stringify(v)); }
+            catch (_) {}
+        };
+
+        function isSafeUrl(url) {
+            try {
+                const u = new URL(url);
+                return u.protocol === "https:" || u.protocol === "http:";
+            } catch {
+                return false;
+            }
+        }
+
+        function escapeHtml(str = "") {
+            return String(str).replace(/[&<>"']/g, (m) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[m]));
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            try { localStorage.setItem('mpg_lang', currentLang); } catch (_) {}
+            applyLanguage();
+            renderAll();
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            const setText = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+            const setAttr = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+
+            setAttr('#globalSearch', 'placeholder', t('searchPlaceholder'));
+            setText('.search-wrap .icon-btn', t('addSiteBtn'));
+            setText('#addSiteBox strong', t('addBoxTitle'));
+            setAttr('#siteName', 'placeholder', t('siteNamePh'));
+            setAttr('#siteCat', 'placeholder', t('siteCatPh'));
+            setText('#addSiteBox .btn:not(.btn-soft)', t('saveBtn'));
+            setText('#addSiteBox .btn-soft', t('closeBtn'));
+
+            setText('#downloadsTab .card strong', t('dlTitle'));
+            setAttr('#mediaInput', 'placeholder', t('mediaPh'));
+            setText('#downloadsTab .card .btn:not(.btn-soft)', t('saveShort'));
+            setText('#downloadsTab .note', t('dlNote'));
+
+            setText('#historyTab .card strong', t('historyTitle'));
+            setText('#historyTab .card .btn-soft', t('clearBtn'));
+
+            setAttr('#sheetSearch', 'placeholder', t('sheetSearchPh'));
+            setText('#viewerCloseBtn', `✕ ${t('closeBtn')}`);
+            setText('#viewerExternalBtn', t('extOpenBtn'));
+
+            const settingsCards = document.querySelectorAll('#settingsTab .card');
+            if (settingsCards[0]) {
+                settingsCards[0].querySelector('strong').textContent = t('settingsTitle');
+                const btns = settingsCards[0].querySelectorAll('.row button');
+                if (btns[0]) btns[0].textContent = t('themeBtn');
+                if (btns[1]) btns[1].textContent = t('langBtn');
+                if (btns[2]) btns[2].textContent = t('exportBtn');
+                setAttr('#backupArea', 'placeholder', t('backupPh'));
+                const impBtn = settingsCards[0].querySelector('textarea + button');
+                if (impBtn) impBtn.textContent = t('importBtn');
+            }
+            if (settingsCards[1]) {
+                settingsCards[1].querySelector('strong').textContent = t('aiTitle');
+                setAttr('#aiPromptIn', 'placeholder', t('aiPh'));
+                const genBtn = settingsCards[1].querySelector('button');
+                if (genBtn) genBtn.textContent = t('makePromptBtn');
+            }
+
+            const labels = [t('navHome'), t('navDownloads'), t('navFavorites'), t('navHistory'), t('navSettings')];
+            document.querySelectorAll('.bottom-nav .nav-btn span').forEach((el, i) => {
+                if (labels[i]) el.textContent = labels[i];
+            });
+        }
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+            const target = $(id);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
+            renderAll();
+        }
+
+        function toggleAddBox(show) {
+            const box = $('addSiteBox');
+            if (box) box.style.display = show ? 'block' : 'none';
+        }
+        function openCustomModal() {
+            switchTab('homeTab', document.querySelector('.nav-btn'));
+            toggleAddBox(true);
+        }
+
+        function getSites() {
+            const raw = localStorage.getItem('mpg_v2_sites');
+            if (!raw) {
+                save('mpg_v2_sites', DEFAULT_SITES);
+                return DEFAULT_SITES;
+            }
+            const parsed = load('mpg_v2_sites', DEFAULT_SITES);
+            return Array.isArray(parsed) ? parsed.filter((s) => s && isSafeUrl(s.url)) : DEFAULT_SITES;
+        }
+
+        async function syncCustomSitesJson() {
+            try {
+                const res = await fetch('./custom_sites.json', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (Array.isArray(data.sites) ? data.sites : []);
+                if (!list.length) return;
+                const map = new Map(getSites().map((s) => [s.url, s]));
+                list.forEach((item) => {
+                    if (item && isSafeUrl(item.url) && !map.has(item.url)) {
+                        map.set(item.url, {
+                            name: item.name || item.title || item.url,
+                            cat: item.cat || item.category || "Custom",
+                            url: item.url
+                        });
+                    }
+                });
+                save('mpg_v2_sites', Array.from(map.values()));
+                renderAll();
+            } catch (_) {}
+        }
+
+        function addSite() {
+            const name = $('siteName').value.trim();
+            const cat = $('siteCat').value.trim() || "Custom";
+            const url = $('siteUrl').value.trim();
+            if (!name || !isSafeUrl(url)) return;
+            const sites = getSites();
+            sites.unshift({ name, cat, url });
+            save('mpg_v2_sites', sites);
+            $('siteName').value = '';
+            $('siteCat').value = '';
+            $('siteUrl').value = '';
+            toggleAddBox(false);
+            renderAll();
+        }
+
+        function deleteSite(url) {
+            save('mpg_v2_sites', getSites().filter((s) => s.url !== url));
+            renderAll();
+        }
+
+        function toggleFav(site) {
+            const favs = load('mpg_v2_favs', []);
+            const exists = favs.some((f) => f.url === site.url);
+            save('mpg_v2_favs', exists ? favs.filter((f) => f.url !== site.url) : [site, ...favs]);
+            renderFavorites();
+            renderSites();
+        }
+
+        function recordHistory(site) {
+            const hist = load('mpg_v2_hist', []);
+            hist.unshift({ ...site, time: new Date().toLocaleString() });
+            save('mpg_v2_hist', hist.slice(0, 50));
+        }
+
+        function openSite(site) {
+            if (!site || !isSafeUrl(site.url)) return;
+            closeSiteSheet();
+            recordHistory(site);
+            currentViewerUrl = site.url;
+
+            $('viewerName').textContent = site.name || 'Site';
+            $('viewerUrl').textContent = site.url;
+            $('viewerExternalBtn').href = site.url;
+            $('viewerStatus').textContent = t('viewerLoading');
+
+            $('viewerModal').classList.add('open');
+            $('viewerFrame').src = site.url;
+
+            clearTimeout(viewerTimer);
+            viewerTimer = setTimeout(() => {
+                $('viewerStatus').textContent = t('viewerBlocked');
+            }, 3500);
+        }
+
+        function reloadViewer() {
+            if (!currentViewerUrl) return;
+            $('viewerStatus').textContent = t('viewerReloading');
+            $('viewerFrame').src = currentViewerUrl;
+        }
+
+        function closeViewer() {
+            clearTimeout(viewerTimer);
+            $('viewerFrame').src = 'about:blank';
+            $('viewerModal').classList.remove('open');
+        }
+
+        $('viewerFrame').addEventListener('load', () => {
+            const src = $('viewerFrame').src;
+            if (src && src !== 'about:blank') {
+                $('viewerStatus').textContent = t('viewerLoaded');
+            }
+        });
+
+        function openSiteSheet() {
+            $('sheetSearch').value = '';
+            renderSiteSheet();
+            $('siteSheetBackdrop').classList.add('open');
+        }
+        function closeSiteSheet() {
+            $('siteSheetBackdrop').classList.remove('open');
+        }
+        function toggleSheetView() {
+            const isGrid = $('sheetList').classList.toggle('grid-view');
+            $('sheetViewBtn').textContent = isGrid ? '☰' : '⊞';
+        }
+        function renderSiteSheet() {
+            const q = $('sheetSearch').value.trim().toLowerCase();
+            const list = getSites().filter((s) =>
+                !q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q) || (s.cat || '').toLowerCase().includes(q)
+            );
+            const el = $('sheetList');
+            el.innerHTML = '';
+            if (!list.length) {
+                el.innerHTML = `<p class="note">${escapeHtml(t('noSitesFound'))}</p>`;
+                return;
+            }
+            list.forEach((s) => {
+                const btn = document.createElement('button');
+                btn.className = 'sheet-item';
+                btn.type = 'button';
+                const badge = (s.name || 'S').trim().slice(0, 2).toUpperCase();
+                btn.innerHTML = `<span class="sheet-badge">${escapeHtml(badge)}</span><span class="sheet-meta"><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(s.cat || 'Site')} • ${escapeHtml(s.url)}</span></span>`;
+                btn.addEventListener('click', () => openSite(s));
+                el.appendChild(btn);
+            });
+        }
+        $('siteSheetBackdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'siteSheetBackdrop') closeSiteSheet();
+        });
+
+        function renderChips() {
+            const allLabel = t('allCat');
+            const cats = [allLabel, ...new Set(getSites().map((s) => s.cat || "Custom"))];
+            if (activeCat !== allLabel && activeCat !== "All" && !cats.includes(activeCat)) {
+                activeCat = allLabel;
+            }
+            const bar = $('chipBar');
+            bar.innerHTML = '';
+            cats.forEach((c) => {
+                const btn = document.createElement('button');
+                btn.className = `chip ${c === activeCat ? 'active' : ''}`;
+                btn.type = 'button';
+                btn.textContent = c;
+                btn.addEventListener('click', () => {
+                    activeCat = c;
+                    renderChips();
+                    renderSites();
+                });
+                bar.appendChild(btn);
+            });
+        }
+
+        function buildSiteCard(s, favs, showDelete) {
+            const card = document.createElement('div');
+            card.className = 'site-card';
+
+            if (showDelete) {
+                const del = document.createElement('button');
+                del.className = 'del';
+                del.type = 'button';
+                del.textContent = '×';
+                del.addEventListener('click', () => deleteSite(s.url));
+                card.appendChild(del);
+            }
+
+            const h4 = document.createElement('h4');
+            h4.textContent = s.name;
+            const p = document.createElement('p');
+            p.textContent = s.url;
+
+            const actions = document.createElement('div');
+            actions.className = 'mini-actions';
+
+            const insideBtn = document.createElement('button');
+            insideBtn.className = 'mini-btn';
+            insideBtn.type = 'button';
+            insideBtn.textContent = t('insideBtn');
+            insideBtn.addEventListener('click', () => openSite(s));
+
+            const extLink = document.createElement('a');
+            extLink.className = 'mini-btn';
+            extLink.href = s.url;
+            extLink.target = '_blank';
+            extLink.rel = 'noopener';
+            extLink.textContent = t('externalBtn');
+
+            actions.append(insideBtn, extLink);
+
+            if (showDelete) {
+                const favBtn = document.createElement('button');
+                favBtn.className = 'mini-btn';
+                favBtn.type = 'button';
+                favBtn.textContent = favs.some((f) => f.url === s.url) ? '♥' : '♡';
+                favBtn.addEventListener('click', () => toggleFav(s));
+                actions.appendChild(favBtn);
+            }
+
+            card.append(h4, p, actions);
+            return card;
+        }
+
+        function renderSites() {
+            const q = $('globalSearch').value.trim().toLowerCase();
+            const favs = load('mpg_v2_favs', []);
+            const allLabel = t('allCat');
+            const grid = $('sitesGrid');
+            grid.innerHTML = '';
+            getSites()
+                .filter((s) =>
+                    (activeCat === allLabel || activeCat === "All" || s.cat === activeCat) &&
+                    (!q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q))
+                )
+                .forEach((s) => grid.appendChild(buildSiteCard(s, favs, true)));
+        }
+
+        function addDownload() {
+            const url = $('mediaInput').value.trim();
+            if (!isSafeUrl(url)) return;
+            const dl = load('mpg_v2_dl', []);
+            dl.unshift(url);
+            save('mpg_v2_dl', dl);
+            $('mediaInput').value = '';
+            renderDownloads();
+        }
+
+        function playMedia(url) {
+            const p = $('player');
+            p.src = url;
+            p.style.display = 'block';
+            p.play();
+        }
+
+        function renderDownloads() {
+            const container = $('downloadsList');
+            container.innerHTML = '';
+            load('mpg_v2_dl', []).filter(isSafeUrl).forEach((u) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<p style="font-size:12px;word-break:break-all;margin-bottom:8px;">${escapeHtml(u)}</p>`;
+                const row = document.createElement('div');
+                row.className = 'row';
+                const pb = document.createElement('button');
+                pb.className = 'btn btn-soft';
+                pb.type = 'button';
+                pb.textContent = t('playBtn');
+                pb.addEventListener('click', () => playMedia(u));
+                const dl = document.createElement('a');
+                dl.className = 'btn';
+                dl.style.textDecoration = 'none';
+                dl.href = u;
+                dl.download = '';
+                dl.textContent = t('downloadBtn');
+                row.append(pb, dl);
+                card.appendChild(row);
+                container.appendChild(card);
+            });
+        }
+
+        function renderFavorites() {
+            const favs = load('mpg_v2_favs', []).filter((s) => s && isSafeUrl(s.url));
+            const grid = $('favoritesGrid');
+            grid.innerHTML = favs.length ? '' : `<p class="note">${escapeHtml(t('emptyFav'))}</p>`;
+            favs.forEach((s) => grid.appendChild(buildSiteCard(s, favs, false)));
+        }
+
+        function renderHistory() {
+            const hist = load('mpg_v2_hist', []);
+            const container = $('historyList');
+            container.innerHTML = hist.length ? '' : `<p class="note">${escapeHtml(t('emptyHistory'))}</p>`;
+            hist.forEach((h) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<strong>${escapeHtml(h.name)}</strong><p class="note">${escapeHtml(h.url)} • ${escapeHtml(h.time)}</p>`;
+                container.appendChild(card);
+            });
+        }
+
+        function clearHistory() {
+            try { localStorage.removeItem('mpg_v2_hist'); } catch (_) {}
+            renderHistory();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+        }
+
+        function exportBackup() {
+            $('backupArea').value = JSON.stringify({
+                sites: getSites(),
+                favs: load('mpg_v2_favs', []),
+                downloads: load('mpg_v2_dl', [])
+            }, null, 2);
+        }
+
+        function importBackup() {
+            try {
+                const d = JSON.parse($('backupArea').value);
+                if (Array.isArray(d.sites)) save('mpg_v2_sites', d.sites.filter((s) => s && isSafeUrl(s.url)));
+                if (Array.isArray(d.favs)) save('mpg_v2_favs', d.favs.filter((s) => s && isSafeUrl(s.url)));
+                if (Array.isArray(d.downloads)) save('mpg_v2_dl', d.downloads.filter(isSafeUrl));
+                renderAll();
+            } catch {
+                alert(t('invalidJson'));
+            }
+        }
+
+        function makePrompt() {
+            const q = $('aiPromptIn').value.trim();
+            if (q) $('aiPromptOut').value = t('promptTemplate')(q);
+        }
+
+        function renderAll() {
+            renderChips();
+            renderSites();
+            renderDownloads();
+            renderFavorites();
+            renderHistory();
+        }
+
+        applyLanguage();
+        renderAll();
+        syncCustomSitesJson();
+    </script>
+</body>
+</html>
