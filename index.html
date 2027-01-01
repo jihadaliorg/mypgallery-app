@@ -344,4 +344,61 @@
                 addSiteBtn: "+ Site",
                 allCat: "All",
                 addBoxTitle: "Add custom website",
-                site
+                siteNamePh: "Site name",
+                siteCatPh: "Category (e.g. Video, AI)",
+                saveBtn: "Save",
+                closeBtn: "Close",
+                dlTitle: "Download / Link Saver",
+                mediaPh: "Enter direct media link (.mp4, .webm, .m3u8)",
+                saveShort: "Save",
+                dlNote: "Static HTML/APK cannot auto-download from CORS or DRM-blocked sites; that requires a backend/API.",
+                playBtn: "Play",
+                downloadBtn: "Download",
+                insideBtn: "Inside",
+                externalBtn: "External",
+                extOpenBtn: "External Open",
+                historyTitle: "Visit History",
+                clearBtn: "Clear",
+                emptyHistory: "History is empty.",
+                emptyFav: "No favorites saved yet.",
+                sheetSearchPh: "Search sites...",
+                noSitesFound: "No sites found.",
+                settingsTitle: "Settings",
+                themeBtn: "Dark / Light Theme",
+                exportBtn: "Export JSON",
+                importBtn: "Import JSON",
+                backupPh: "Backup JSON will appear here, or paste JSON to import",
+                invalidJson: "Please enter valid JSON.",
+                aiTitle: "AI Prompt Builder",
+                aiPh: "Write what you want to build or search...",
+                makePromptBtn: "Generate Prompt",
+                promptTemplate: (q) => `Goal: ${q}\nGive step-by-step instructions clearly, mention limitations, and include practical examples.`,
+                viewerLoading: "Loading inside frame... Tap External Open if blocked.",
+                viewerBlocked: "Many sites block iframes; tap External Open if blank.",
+                viewerReloading: "Reloading...",
+                viewerLoaded: "Frame responded (tap External Open if the page is blank).",
+                navHome: "Home",
+                navDownloads: "Downloads",
+                navFavorites: "Favorites",
+                navHistory: "History",
+                navSettings: "Settings"
+            }
+        };
+
+        let currentLang = localStorage.getItem('mpg_lang') === 'en' ? 'en' : 'bn';
+        const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.bn[key] || key;
+
+        const DEFAULT_SITES = [
+            { name: "Pexels Videos", cat: "Stock", url: "https://www.pexels.com/videos/" },
+            { name: "Pixabay Videos", cat: "Stock", url: "https://pixabay.com/videos/" },
+            { name: "Internet Archive", cat: "Archive", url: "https://archive.org/details/movies" }
+        ];
+        let activeCat = "All";
+        let currentViewerUrl = "";
+        let viewerTimer = null;
+
+        const load = (k, d) => {
+            try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); }
+            catch { return d; }
+        };
+        const save = (k, v) => localStorage.set
