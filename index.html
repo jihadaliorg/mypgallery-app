@@ -8,12 +8,12 @@
         :root {
             --bg: #ffffff;
             --surface: #f1f3f6;
-            --card: #f8f9fb;
+            --card: #f5f6f8;
             --text: #1f2328;
             --muted: #656d76;
-            --line: #e5e8ec;
+            --line: #e2e6ec;
             --accent: #ff4d79;
-            --pill: #f1f3f6;
+            --pill: #eef1f7;
             --pill-active: #dce7ff;
             --pill-text: #173b8a;
         }
@@ -44,15 +44,15 @@
             width: 38px; height: 38px; border-radius: 50%;
             background: var(--accent); color: #fff; border: none;
             display: grid; place-items: center; font-weight: 800; font-size: 14px;
-            flex-shrink: 0; cursor: pointer; overflow: hidden;
+            flex-shrink: 0; cursor: pointer;
         }
         .search-wrap input {
             flex: 1; border: none; background: transparent; color: var(--text);
             font-size: 15px; outline: none; min-width: 0;
         }
-        .globe-btn {
-            width: 32px; height: 32px; border-radius: 50%; border: none;
-            background: transparent; color: var(--text); font-size: 16px;
+        .plus-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: none;
+            background: transparent; color: var(--text); font-size: 20px;
             cursor: pointer; flex-shrink: 0;
         }
 
@@ -66,6 +66,7 @@
             background: var(--pill); color: var(--pill-text);
             font-size: 11px; font-weight: 800; flex-shrink: 0; cursor: pointer;
         }
+        .az-btn.active { background: var(--pill-active); outline: 2px solid var(--pill-text); }
         .chip {
             border: none; background: transparent; color: var(--text);
             padding: 8px 14px; border-radius: 12px; font-size: 14px;
@@ -73,33 +74,44 @@
         }
         .chip.active { background: var(--pill-active); color: var(--pill-text); }
 
-        .container { padding: 8px 14px 16px; max-width: 920px; margin: 0 auto; }
+        .container { padding: 10px 14px 16px; max-width: 920px; margin: 0 auto; }
         .section { display: none; }
         .section.active { display: block; }
 
-        .hero-site {
-            background: var(--card); border: 1px solid var(--line);
-            border-radius: 18px; padding: 14px; margin-bottom: 12px;
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        /* Clean Home Canvas */
+        .clean-stage {
+            min-height: 54vh; border-radius: 22px;
+            border: 1px dashed var(--line);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 28px 18px; gap: 12px;
         }
-        .hero-site h3 { font-size: 16px; margin-bottom: 2px; }
-        .hero-site p { font-size: 12px; color: var(--muted); word-break: break-all; }
+        .clean-stage h3 { font-size: 17px; font-weight: 700; }
+        .clean-stage p { font-size: 13px; color: var(--muted); max-width: 300px; }
 
-        .row-list { display: flex; flex-direction: column; gap: 8px; }
-        .list-item {
+        /* Browse Modes */
+        .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .cat-tile {
             background: var(--card); border: 1px solid var(--line);
-            border-radius: 14px; padding: 11px 12px;
-            display: flex; align-items: center; gap: 12px;
+            border-radius: 18px; padding: 16px; text-align: left; cursor: pointer;
+            display: flex; flex-direction: column; gap: 6px;
         }
-        .badge {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: var(--pill-active); color: var(--pill-text);
-            font-weight: 800; font-size: 12px; display: grid; place-items: center;
-            flex-shrink: 0;
+        .cat-tile strong { font-size: 15px; }
+        .cat-tile span { font-size: 12px; color: var(--muted); }
+
+        .feed-list { display: flex; flex-direction: column; gap: 8px; }
+        .feed-row {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: 16px; padding: 12px;
+            display: flex; align-items: center; gap: 10px;
         }
-        .item-meta { flex: 1; min-width: 0; cursor: pointer; }
-        .item-meta strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .item-meta span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .feed-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pill-text); flex-shrink: 0; }
+        .feed-meta { flex: 1; min-width: 0; cursor: pointer; }
+        .feed-meta strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .feed-meta span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .feed-select {
+            border: 1px solid var(--line); background: var(--bg); color: var(--text);
+            border-radius: 10px; padding: 6px 8px; font-size: 12px;
+        }
 
         .card {
             background: var(--card); border: 1px solid var(--line);
@@ -112,7 +124,7 @@
             font-size: 14px; outline: none;
         }
         .btn {
-            border: none; border-radius: 12px; padding: 9px 13px;
+            border: none; border-radius: 12px; padding: 9px 14px;
             font-weight: 700; cursor: pointer; background: var(--pill-active);
             color: var(--pill-text); font-size: 13px; text-decoration: none;
         }
@@ -120,24 +132,57 @@
         .btn-ghost { background: var(--pill); color: var(--text); }
         .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
 
-        /* Bottom-Sheet Site Picker */
+        /* Bottom-Sheet Site Picker + Browse Mode Selector */
         .sheet-backdrop {
             position: fixed; inset: 0; z-index: 110;
             background: rgba(0,0,0,.45); display: none; align-items: flex-end;
         }
         .sheet-backdrop.open { display: flex; }
         .sheet {
-            width: 100%; max-width: 920px; margin: 0 auto; max-height: 82vh;
+            width: 100%; max-width: 920px; margin: 0 auto; max-height: 86vh;
             background: var(--bg); border-radius: 22px 22px 0 0;
-            padding: 10px 14px 20px; display: flex; flex-direction: column; gap: 10px;
-            border-top: 1px solid var(--line);
+            padding: 12px 14px 22px; display: flex; flex-direction: column; gap: 12px;
+            border-top: 1px solid var(--line); overflow-y: auto;
         }
         .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: var(--line); margin: 0 auto; }
-        .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .sheet-head h3 { font-size: 18px; font-weight: 800; }
+
+        .mode-card {
+            border: 2px solid var(--line); background: var(--card);
+            border-radius: 18px; padding: 14px; text-align: left; cursor: pointer;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .mode-card.active { border-color: var(--pill-text); background: var(--pill); }
+        .preview-grid {
+            background: var(--bg); border-radius: 14px; padding: 12px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .preview-grid i {
+            display: block; height: 34px; border-radius: 8px; background: var(--surface);
+        }
+        .preview-grid i.hi { background: var(--pill-active); }
+        .preview-feed {
+            background: var(--bg); border-radius: 14px; padding: 12px;
+            display: flex; flex-direction: column; gap: 7px;
+        }
+        .preview-feed div { display: flex; align-items: center; gap: 8px; }
+        .preview-feed span { width: 8px; height: 8px; border-radius: 50%; background: var(--pill-text); }
+        .preview-feed i { flex: 1; height: 18px; border-radius: 6px; background: var(--surface); display: block; }
+        .preview-feed i.hi { background: var(--pill-active); }
+        .mode-card strong { font-size: 15px; display: block; }
+        .mode-card p { font-size: 12px; color: var(--muted); }
+
+        .sheet-list { display: flex; flex-direction: column; gap: 8px; }
         .sheet-item {
             width: 100%; border: 1px solid var(--line); background: var(--card);
-            color: var(--text); border-radius: 14px; padding: 11px 12px;
-            display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+            color: var(--text); border-radius: 14px; padding: 10px 12px;
+            display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+        }
+        .badge {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--pill-active); color: var(--pill-text);
+            font-weight: 800; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;
         }
 
         /* Viewer Modal */
@@ -153,10 +198,7 @@
         .viewer-title { flex: 1; min-width: 0; }
         .viewer-title strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .viewer-title span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .viewer-fallback {
-            padding: 9px 12px; background: var(--pill); border-bottom: 1px solid var(--line);
-            font-size: 12px; color: var(--muted);
-        }
+        .viewer-fallback { padding: 8px 12px; background: var(--pill); font-size: 12px; color: var(--muted); }
         .viewer-frame { flex: 1; width: 100%; border: none; background: #fff; }
 
         .bottom-nav {
@@ -176,11 +218,11 @@
     <div class="topbar">
         <div class="search-wrap">
             <button id="siteAvatar" class="site-avatar" type="button" onclick="openSiteSheet()">▶</button>
-            <input id="globalSearch" type="search" placeholder="Search on MyPGallery" oninput="renderSites()">
-            <button class="globe-btn" type="button" title="Add site" onclick="toggleAddBox()">＋</button>
+            <input id="globalSearch" type="search" placeholder="Search on MyPGallery" onkeydown="if(event.key==='Enter')openSearchTarget()">
+            <button class="plus-btn" type="button" title="Add site" onclick="toggleAddBox()">＋</button>
         </div>
         <div class="filter-row">
-            <button id="sortBtn" class="az-btn" type="button" title="Sort A-Z" onclick="toggleSort()">A–Z</button>
+            <button id="sortBtn" class="az-btn" type="button" onclick="toggleSort()">A–Z</button>
             <div id="chipBar" class="row" style="flex-wrap:nowrap;"></div>
         </div>
     </div>
@@ -188,58 +230,63 @@
     <div class="container">
         <div id="homeTab" class="section active">
             <div class="card" id="addSiteBox" style="display:none;">
-                <strong id="addTitle" style="display:block; margin-bottom:8px;">Add site</strong>
+                <strong style="display:block; margin-bottom:8px;">Add site</strong>
                 <div class="row" style="margin-bottom:8px;">
                     <input id="siteName" type="text" placeholder="Site name">
                     <input id="siteCat" type="text" placeholder="Category (e.g. Video)">
                 </div>
                 <input id="siteUrl" type="url" placeholder="https://..." style="margin-bottom:8px;">
                 <div class="row">
-                    <button id="saveSiteBtn" class="btn btn-accent" type="button" onclick="addSite()">Save</button>
-                    <button id="cancelSiteBtn" class="btn btn-ghost" type="button" onclick="toggleAddBox(false)">Close</button>
+                    <button class="btn btn-accent" type="button" onclick="addSite()">Save</button>
+                    <button class="btn btn-ghost" type="button" onclick="toggleAddBox(false)">Close</button>
                 </div>
             </div>
 
-            <div class="hero-site">
-                <div>
-                    <h3 id="activeSiteName">All Sites</h3>
-                    <p id="activeSiteUrl">Tap the left icon to switch sites</p>
+            <div id="cleanStage" class="clean-stage">
+                <h3 id="stageTitle">Clean Canvas</h3>
+                <p id="stageDesc">Tap the left icon to pick a site or choose Categories / Source Feed.</p>
+                <div class="row">
+                    <button class="btn btn-accent" type="button" onclick="openSiteSheet()">Browse</button>
+                    <button class="btn" type="button" onclick="openActiveSite()">Open Current</button>
                 </div>
-                <button id="openActiveBtn" class="btn btn-accent" type="button" onclick="openActiveSite()">Open</button>
             </div>
 
-            <div id="sitesList" class="row-list"></div>
+            <div id="browseView" style="display:none; margin-top:12px;">
+                <div id="catGrid" class="cat-grid"></div>
+                <div id="feedList" class="feed-list"></div>
+            </div>
         </div>
 
         <div id="downloadsTab" class="section">
             <div class="card">
-                <strong id="dlTitle" style="display:block; margin-bottom:8px;">Downloads</strong>
+                <strong style="display:block; margin-bottom:8px;">Downloads</strong>
                 <div class="row" style="margin-bottom:8px;">
                     <input id="mediaInput" type="url" placeholder="Direct media URL (.mp4, .webm, .m3u8)">
-                    <button id="dlSaveBtn" class="btn btn-accent" type="button" onclick="addDownload()">Save</button>
+                    <button class="btn btn-accent" type="button" onclick="addDownload()">Save</button>
                 </div>
                 <video id="player" controls style="width:100%; border-radius:12px; background:#000; display:none; margin-bottom:8px;"></video>
-                <p id="dlNote" class="note">Static HTML/APK cannot auto-download CORS or DRM-protected streams.</p>
+                <p class="note">Static HTML/APK cannot auto-download CORS or DRM-protected streams.</p>
             </div>
             <div id="downloadsList"></div>
         </div>
 
         <div id="favoritesTab" class="section">
-            <div id="favoritesList" class="row-list"></div>
+            <div id="favoritesList" class="feed-list"></div>
         </div>
 
         <div id="historyTab" class="section">
             <div class="card row" style="justify-content:space-between;">
-                <strong id="histTitle">History</strong>
-                <button id="clearHistBtn" class="btn btn-ghost" type="button" onclick="clearHistory()">Clear</button>
+                <strong>History</strong>
+                <button class="btn btn-ghost" type="button" onclick="clearHistory()">Clear</button>
             </div>
             <div id="historyList"></div>
         </div>
 
         <div id="settingsTab" class="section">
             <div class="card">
-                <strong id="setTitle" style="display:block; margin-bottom:8px;">Settings</strong>
+                <strong style="display:block; margin-bottom:8px;">Settings</strong>
                 <div class="row" style="margin-bottom:10px;">
+                    <button class="btn btn-ghost" type="button" onclick="openSiteSheet()">Browse Mode</button>
                     <button id="themeBtn" class="btn btn-ghost" type="button" onclick="toggleTheme()">Dark / Light</button>
                     <button id="langBtn" class="btn btn-ghost" type="button" onclick="toggleLang()">বাংলা</button>
                     <button id="exportBtn" class="btn btn-ghost" type="button" onclick="exportBackup()">Export</button>
@@ -250,13 +297,38 @@
         </div>
     </div>
 
+    <!-- Bottom-Sheet: Browse Mode + Site Picker -->
     <div id="siteSheetBackdrop" class="sheet-backdrop">
         <div class="sheet">
             <div class="sheet-handle"></div>
-            <div class="row">
-                <input id="sheetSearch" type="search" placeholder="Search sites..." oninput="renderSheet()">
+            <div class="sheet-head">
+                <h3 id="browseHeading">How do you want to browse?</h3>
                 <button class="btn btn-ghost" type="button" onclick="closeSiteSheet()">✕</button>
             </div>
+
+            <button id="modeCategoriesBtn" class="mode-card" type="button" onclick="setBrowseMode('categories')">
+                <div class="preview-grid">
+                    <i class="hi"></i><i></i><i></i><i></i><i></i><i class="hi"></i>
+                </div>
+                <div>
+                    <strong>Categories</strong>
+                    <p>Pick a category and see all sources mixed in one grid.</p>
+                </div>
+            </button>
+
+            <button id="modeFeedBtn" class="mode-card" type="button" onclick="setBrowseMode('feed')">
+                <div class="preview-feed">
+                    <div><span></span><i class="hi"></i><i></i><i></i><i></i></div>
+                    <div><span></span><i class="hi"></i><i></i><i></i><i></i></div>
+                    <div><span></span><i class="hi"></i><i></i><i></i><i></i></div>
+                </div>
+                <div>
+                    <strong>Source Feed</strong>
+                    <p>One row per source, each with the category you pick for it.</p>
+                </div>
+            </button>
+
+            <input id="sheetSearch" type="search" placeholder="Search sites..." oninput="renderSheet()">
             <div id="sheetList" class="sheet-list"></div>
         </div>
     </div>
@@ -271,7 +343,7 @@
             <button class="btn btn-ghost" type="button" onclick="reloadViewer()">↻</button>
             <a id="viewerExt" class="btn btn-accent" target="_blank" rel="noopener">External</a>
         </div>
-        <div id="viewerStatus" class="viewer-fallback">Loading inside frame...</div>
+        <div class="viewer-fallback">If a site blocks iframe, tap External.</div>
         <iframe id="viewerFrame" class="viewer-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
     </div>
 
@@ -285,26 +357,16 @@
 
     <script>
         const DEFAULT_SITES = [
-            { name: "Pexels Videos", cat: "Latest", url: "https://www.pexels.com/videos/" },
-            { name: "Pixabay Videos", cat: "Weekly", url: "https://pixabay.com/videos/" },
+            { name: "Bd music", cat: "Video", url: "https://bdmusic28.beer/" },
+            { name: "Pexels Videos", cat: "Stock", url: "https://www.pexels.com/videos/" },
+            { name: "Pixabay Videos", cat: "Stock", url: "https://pixabay.com/videos/" },
             { name: "Internet Archive", cat: "Archive", url: "https://archive.org/details/movies" }
         ];
-        const TEXT = {
-            en: {
-                search: "Search on ", all: "All", open: "Open", inside: "Inside", ext: "External",
-                lang: "বাংলা", theme: "Dark / Light", export: "Export", import: "Import",
-                emptyFav: "No favorites yet.", emptyHist: "History is empty.",
-                status: "If a site blocks iframe, tap External."
-            },
-            bn: {
-                search: "খুঁজুন: ", all: "সব", open: "খুলুন", inside: "ভেতরে", ext: "বাইরে",
-                lang: "English", theme: "ডার্ক / লাইট", export: "এক্সপোর্ট", import: "ইমপোর্ট",
-                emptyFav: "কোনো ফেভারিট নেই।", emptyHist: "হিস্ট্রি খালি।",
-                status: "সাইট ব্লক করলে External চাপুন।"
-            }
-        };
+        const CAT_OPTIONS = ["Video", "Stock", "Archive", "Custom"];
 
         let lang = localStorage.getItem("mpg_lang") === "bn" ? "bn" : "en";
+        let browseMode = localStorage.getItem("mpg_browse_mode") || "categories";
+        let showBrowseInHome = false;
         let activeCat = "All";
         let sortAZ = false;
         let selectedSite = null;
@@ -336,21 +398,41 @@
             } catch (_) {}
         }
 
-        function applyLang() {
-            const t = TEXT[lang];
-            $("langBtn").textContent = t.lang;
-            $("themeBtn").textContent = t.theme;
-            $("exportBtn").textContent = t.export;
-            $("importBtn").textContent = t.import;
-            $("openActiveBtn").textContent = t.open;
-            $("viewerStatus").textContent = t.status;
-            const siteLabel = selectedSite ? selectedSite.name : "MyPGallery";
-            $("globalSearch").placeholder = t.search + siteLabel;
+        function setBrowseMode(mode) {
+            browseMode = mode;
+            showBrowseInHome = true;
+            save("mpg_browse_mode", mode);
+            updateModeCards();
+            closeSiteSheet();
+            renderBrowseView();
         }
 
-        function toggleLang() { lang = lang === "en" ? "bn" : "en"; save("mpg_lang", lang); applyLang(); renderAll(); }
+        function updateModeCards() {
+            $("modeCategoriesBtn").classList.toggle("active", browseMode === "categories");
+            $("modeFeedBtn").classList.toggle("active", browseMode === "feed");
+        }
+
+        function toggleLang() {
+            lang = lang === "en" ? "bn" : "en";
+            save("mpg_lang", lang);
+            applyLang();
+            renderAll();
+        }
+
+        function applyLang() {
+            const isBn = lang === "bn";
+            $("langBtn").textContent = isBn ? "English" : "বাংলা";
+            $("themeBtn").textContent = isBn ? "ডার্ক / লাইট" : "Dark / Light";
+            $("exportBtn").textContent = isBn ? "এক্সপোর্ট" : "Export";
+            $("importBtn").textContent = isBn ? "ইমপোর্ট" : "Import";
+            $("browseHeading").textContent = isBn ? "কীভাবে ব্রাউজ করতে চান?" : "How do you want to browse?";
+            $("stageTitle").textContent = selectedSite ? selectedSite.name : (isBn ? "ক্লিন ক্যানভাস" : "Clean Canvas");
+            $("stageDesc").textContent = selectedSite ? selectedSite.url : (isBn ? "বাম পাশের আইকনে ট্যাপ করে সাইট বা ব্রাউজ মোড বেছে নিন।" : "Tap the left icon to pick a site or choose Categories / Source Feed.");
+            $("globalSearch").placeholder = (isBn ? "খুঁজুন: " : "Search on ") + (selectedSite ? selectedSite.name : "MyPGallery");
+        }
+
         function toggleTheme() { document.body.classList.toggle("dark"); }
-        function toggleSort() { sortAZ = !sortAZ; $("sortBtn").classList.toggle("active", sortAZ); renderSites(); }
+        function toggleSort() { sortAZ = !sortAZ; $("sortBtn").classList.toggle("active", sortAZ); renderBrowseView(); }
         function toggleAddBox(force) { const el = $("addSiteBox"); el.style.display = force === false ? "none" : (el.style.display === "none" ? "block" : "none"); }
 
         function switchTab(id, btn) {
@@ -366,27 +448,20 @@
             if (!name || !isSafeUrl(url)) return;
             const sites = getSites(); sites.unshift({ name, cat, url }); save("mpg_v2_sites", sites);
             $("siteName").value = $("siteCat").value = $("siteUrl").value = "";
-            toggleAddBox(false); selectSite(sites[0]); renderAll();
+            toggleAddBox(false); selectSite(sites[0]); showBrowseInHome = true; renderAll();
         }
 
         function selectSite(s) {
             selectedSite = s;
             $("siteAvatar").textContent = (s.name || "M").trim().slice(0, 1).toUpperCase();
-            $("activeSiteName").textContent = s.name;
-            $("activeSiteUrl").textContent = s.url;
             applyLang();
         }
 
-        function openActiveSite() {
-            const sites = getSites();
-            openSite(selectedSite || sites[0]);
-        }
-
-        function toggleFav(s) {
-            const favs = load("mpg_v2_favs", []);
-            const exists = favs.some(f => f.url === s.url);
-            save("mpg_v2_favs", exists ? favs.filter(f => f.url !== s.url) : [s, ...favs]);
-            renderFavorites(); renderSites();
+        function openActiveSite() { openSite(selectedSite || getSites()[0]); }
+        function openSearchTarget() {
+            const q = $("globalSearch").value.trim().toLowerCase();
+            const match = getSites().find(s => s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q));
+            openSite(match || selectedSite || getSites()[0]);
         }
 
         function openSite(s) {
@@ -405,7 +480,7 @@
         function reloadViewer() { if (viewerUrl) $("viewerFrame").src = viewerUrl; }
         function closeViewer() { $("viewerFrame").src = "about:blank"; $("viewerModal").classList.remove("open"); }
 
-        function openSiteSheet() { $("sheetSearch").value = ""; renderSheet(); $("siteSheetBackdrop").classList.add("open"); }
+        function openSiteSheet() { updateModeCards(); $("sheetSearch").value = ""; renderSheet(); $("siteSheetBackdrop").classList.add("open"); }
         function closeSiteSheet() { $("siteSheetBackdrop").classList.remove("open"); }
         $("siteSheetBackdrop").addEventListener("click", e => { if (e.target.id === "siteSheetBackdrop") closeSiteSheet(); });
 
@@ -416,42 +491,76 @@
             list.forEach(s => {
                 const btn = document.createElement("button");
                 btn.className = "sheet-item"; btn.type = "button";
-                btn.innerHTML = `<span class="badge">${esc((s.name || "S").slice(0,2).toUpperCase())}</span><span class="item-meta"><strong>${esc(s.name)}</strong><span>${esc(s.url)}</span></span>`;
+                btn.innerHTML = `<span class="badge">${esc((s.name||"S").slice(0,2).toUpperCase())}</span><span class="feed-meta"><strong>${esc(s.name)}</strong><span>${esc(s.cat || "Custom")} • ${esc(s.url)}</span></span>`;
                 btn.addEventListener("click", () => openSite(s));
                 el.appendChild(btn);
             });
         }
 
         function renderChips() {
-            const t = TEXT[lang];
-            const cats = [t.all, ...new Set(getSites().map(s => s.cat || "Custom"))];
-            if (!cats.includes(activeCat)) activeCat = t.all;
+            const allLabel = lang === "bn" ? "সব" : "All";
+            const cats = [allLabel, ...new Set(getSites().map(s => s.cat || "Custom"))];
+            if (!cats.includes(activeCat)) activeCat = allLabel;
             const bar = $("chipBar"); bar.innerHTML = "";
             cats.forEach(c => {
                 const b = document.createElement("button");
                 b.className = `chip ${c === activeCat ? "active" : ""}`;
                 b.type = "button"; b.textContent = c;
-                b.addEventListener("click", () => { activeCat = c; renderChips(); renderSites(); });
+                b.addEventListener("click", () => { activeCat = c; showBrowseInHome = true; renderChips(); renderBrowseView(); });
                 bar.appendChild(b);
             });
         }
 
-        function renderSites() {
-            const t = TEXT[lang];
+        function renderBrowseView() {
+            const view = $("browseView");
+            const stage = $("cleanStage");
+            if (!showBrowseInHome) { view.style.display = "none"; stage.style.display = "flex"; return; }
+            stage.style.display = "none";
+            view.style.display = "block";
+
+            const allLabel = lang === "bn" ? "সব" : "All";
             const q = $("globalSearch").value.trim().toLowerCase();
-            const favs = load("mpg_v2_favs", []);
-            let list = getSites().filter(s => (activeCat === t.all || s.cat === activeCat) && (!q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q)));
-            if (sortAZ) list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-            const el = $("sitesList"); el.innerHTML = "";
-            list.forEach(s => {
-                const row = document.createElement("div"); row.className = "list-item";
-                const isFav = favs.some(f => f.url === s.url);
-                row.innerHTML = `<div class="badge">${esc((s.name||"S").slice(0,2).toUpperCase())}</div><div class="item-meta"><strong>${esc(s.name)}</strong><span>${esc(s.url)}</span></div>`;
-                row.querySelector(".item-meta").addEventListener("click", () => openSite(s));
-                const fav = document.createElement("button"); fav.className = "btn btn-ghost"; fav.type = "button"; fav.textContent = isFav ? "♥" : "♡"; fav.addEventListener("click", () => toggleFav(s));
-                const ext = document.createElement("a"); ext.className = "btn"; ext.href = s.url; ext.target = "_blank"; ext.rel = "noopener"; ext.textContent = t.ext;
-                row.append(fav, ext); el.appendChild(row);
-            });
+            let sites = getSites().filter(s => (activeCat === allLabel || s.cat === activeCat) && (!q || s.name.toLowerCase().includes(q) || s.url.toLowerCase().includes(q)));
+            if (sortAZ) sites = [...sites].sort((a, b) => a.name.localeCompare(b.name));
+
+            const catGrid = $("catGrid");
+            const feedList = $("feedList");
+            catGrid.innerHTML = "";
+            feedList.innerHTML = "";
+
+            if (browseMode === "categories") {
+                catGrid.style.display = "grid";
+                feedList.style.display = "none";
+                const groups = new Map();
+                sites.forEach(s => { const k = s.cat || "Custom"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+                groups.forEach((items, catName) => {
+                    const tile = document.createElement("button");
+                    tile.className = "cat-tile"; tile.type = "button";
+                    tile.innerHTML = `<strong>${esc(catName)}</strong><span>${items.length} sources</span>`;
+                    tile.addEventListener("click", () => openSite(items[0]));
+                    catGrid.appendChild(tile);
+                });
+            } else {
+                catGrid.style.display = "none";
+                feedList.style.display = "flex";
+                const allSites = getSites();
+                sites.forEach(s => {
+                    const row = document.createElement("div"); row.className = "feed-row";
+                    row.innerHTML = `<span class="feed-dot"></span><div class="feed-meta"><strong>${esc(s.name)}</strong><span>${esc(s.url)}</span></div>`;
+                    row.querySelector(".feed-meta").addEventListener("click", () => openSite(s));
+
+                    const sel = document.createElement("select"); sel.className = "feed-select";
+                    const opts = [...new Set([...CAT_OPTIONS, ...allSites.map(x => x.cat || "Custom")])];
+                    opts.forEach(opt => { const o = document.createElement("option"); o.value = opt; o.textContent = opt; if (opt === (s.cat || "Custom")) o.selected = true; sel.appendChild(o); });
+                    sel.addEventListener("change", () => {
+                        const updated = allSites.map(x => x.url === s.url ? { ...x, cat: sel.value } : x);
+                        save("mpg_v2_sites", updated);
+                        renderChips(); renderBrowseView();
+                    });
+                    row.appendChild(sel);
+                    feedList.appendChild(row);
+                });
+            }
         }
 
         function addDownload() { const u = $("mediaInput").value.trim(); if (!isSafeUrl(u)) return; const dl = load("mpg_v2_dl", []); dl.unshift(u); save("mpg_v2_dl", dl); $("mediaInput").value = ""; renderDownloads(); }
@@ -467,18 +576,18 @@
         }
 
         function renderFavorites() {
-            const t = TEXT[lang]; const favs = load("mpg_v2_favs", []).filter(s => s && isSafeUrl(s.url));
-            const el = $("favoritesList"); el.innerHTML = favs.length ? "" : `<p class="note">${esc(t.emptyFav)}</p>`;
+            const favs = load("mpg_v2_favs", []).filter(s => s && isSafeUrl(s.url));
+            const el = $("favoritesList"); el.innerHTML = favs.length ? "" : `<p class="note">${lang === "bn" ? "কোনো ফেভারিট নেই।" : "No favorites yet."}</p>`;
             favs.forEach(s => {
-                const r = document.createElement("div"); r.className = "list-item";
-                r.innerHTML = `<div class="badge">${esc((s.name||"S").slice(0,2).toUpperCase())}</div><div class="item-meta"><strong>${esc(s.name)}</strong><span>${esc(s.url)}</span></div>`;
-                r.querySelector(".item-meta").addEventListener("click", () => openSite(s)); el.appendChild(r);
+                const r = document.createElement("div"); r.className = "feed-row";
+                r.innerHTML = `<span class="feed-dot"></span><div class="feed-meta"><strong>${esc(s.name)}</strong><span>${esc(s.url)}</span></div>`;
+                r.querySelector(".feed-meta").addEventListener("click", () => openSite(s)); el.appendChild(r);
             });
         }
 
         function renderHistory() {
-            const t = TEXT[lang]; const hist = load("mpg_v2_hist", []);
-            const el = $("historyList"); el.innerHTML = hist.length ? "" : `<p class="note">${esc(t.emptyHist)}</p>`;
+            const hist = load("mpg_v2_hist", []);
+            const el = $("historyList"); el.innerHTML = hist.length ? "" : `<p class="note">${lang === "bn" ? "হিস্ট্রি খালি।" : "History is empty."}</p>`;
             hist.forEach(h => {
                 const c = document.createElement("div"); c.className = "card";
                 c.innerHTML = `<strong>${esc(h.name)}</strong><p class="note">${esc(h.url)} • ${esc(h.time)}</p>`; el.appendChild(c);
@@ -496,7 +605,7 @@
             } catch { alert("Invalid JSON"); }
         }
 
-        function renderAll() { applyLang(); renderChips(); renderSites(); renderDownloads(); renderFavorites(); renderHistory(); }
+        function renderAll() { applyLang(); updateModeCards(); renderChips(); renderBrowseView(); renderDownloads(); renderFavorites(); renderHistory(); }
         renderAll();
         syncCustomSitesJson();
     </script>
